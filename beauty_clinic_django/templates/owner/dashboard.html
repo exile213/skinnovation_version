@@ -1,0 +1,1315 @@
+{% extends 'owner/base.html' %}
+{% load static %}
+
+{% block title %}Owner Dashboard - Advanced Analytics{% endblock %}
+
+{% block page_title %}Owner Dashboard{% endblock %}
+
+{% block extra_css %}
+<!-- Modern Dashboard CSS -->
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background-attachment: fixed;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        position: relative;
+        overflow-x: hidden;
+    }
+    
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+            radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+        z-index: -1;
+    }
+    
+    .dashboard-container {
+        padding: 1.5rem;
+        background: transparent;
+        min-height: 100vh;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .dashboard-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="%23ffffff" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23dots)"/></svg>');
+        opacity: 0.3;
+        z-index: -1;
+        pointer-events: none;
+    }
+    
+    /* Floating particles animation */
+    .dashboard-container::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="%23ffffff" opacity="0.2"><animate attributeName="cy" values="20;80;20" dur="8s" repeatCount="indefinite"/></circle><circle cx="80" cy="40" r="1.5" fill="%23ffffff" opacity="0.15"><animate attributeName="cy" values="40;10;40" dur="6s" repeatCount="indefinite"/></circle><circle cx="60" cy="70" r="1" fill="%23ffffff" opacity="0.1"><animate attributeName="cy" values="70;30;70" dur="10s" repeatCount="indefinite"/></circle><circle cx="40" cy="50" r="1.2" fill="%23ffffff" opacity="0.12"><animate attributeName="cy" values="50;20;50" dur="7s" repeatCount="indefinite"/></circle><circle cx="90" cy="80" r="0.8" fill="%23ffffff" opacity="0.08"><animate attributeName="cy" values="80;30;80" dur="9s" repeatCount="indefinite"/></circle></svg>');
+        z-index: -1;
+        pointer-events: none;
+    }
+    
+    /* Animated background elements */
+    .dashboard-container {
+        position: relative;
+    }
+    
+    .dashboard-container::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: 
+            radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+        animation: float 20s ease-in-out infinite;
+        z-index: -1;
+        pointer-events: none;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        33% { transform: translate(30px, -30px) rotate(120deg); }
+        66% { transform: translate(-20px, 20px) rotate(240deg); }
+    }
+    
+    .analytics-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        box-shadow: 
+            0 10px 40px rgba(0, 0, 0, 0.1),
+            0 0 0 1px rgba(255, 255, 255, 0.2);
+        margin-bottom: 2rem;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        animation: fadeInUp 0.8s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .analytics-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+        background-size: 200% 100%;
+        animation: gradientShift 3s ease infinite;
+    }
+    
+    .analytics-card:hover {
+        box-shadow: 
+            0 20px 60px rgba(0, 0, 0, 0.15),
+            0 0 0 1px rgba(255, 255, 255, 0.4);
+        transform: translateY(-8px) scale(1.01);
+        background: rgba(255, 255, 255, 0.98);
+    }
+    
+    .analytics-card:nth-child(1) { animation-delay: 0.2s; }
+    .analytics-card:nth-child(2) { animation-delay: 0.4s; }
+    .analytics-card:nth-child(3) { animation-delay: 0.6s; }
+    .analytics-card:nth-child(4) { animation-delay: 0.8s; }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    .analytics-header {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        color: #2d3748;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+        position: relative;
+    }
+    
+    .analytics-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="%23667eea" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="%23764ba2" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="%23f093fb" opacity="0.1"/><circle cx="10" cy="60" r="0.5" fill="%23f5576c" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+        z-index: 0;
+    }
+    
+    .analytics-header h4 {
+        font-size: 1.125rem;
+        margin: 0;
+        font-weight: 600;
+        color: #2d3748;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .analytics-body {
+        padding: 1.5rem;
+        background: rgba(255, 255, 255, 0.5);
+        position: relative;
+    }
+    
+    .metric-card {
+        background: linear-gradient(135deg, #f8f9ff, #e8e3ff);
+        border-radius: 6px;
+        padding: 0.5rem;
+        text-align: center;
+        margin-bottom: 0.25rem;
+        border-left: 3px solid #6f42c1;
+        transition: transform 0.3s ease;
+    }
+    
+    .metric-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .metric-value {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #6f42c1;
+        margin-bottom: 0.1rem;
+    }
+    
+    .metric-label {
+        color: #6c757d;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .metric-change {
+        font-size: 0.7rem;
+        margin-top: 0.1rem;
+    }
+    
+    .metric-change.positive {
+        color: #28a745;
+    }
+    
+    .metric-change.negative {
+        color: #dc3545;
+    }
+    
+    .insight-card {
+        border-left: 4px solid;
+        margin-bottom: 0.5rem;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(5px);
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .insight-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 0;
+    }
+    
+    .insight-card:hover::before {
+        opacity: 1;
+    }
+    
+    .insight-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .insight-card.warning {
+        border-left-color: #f59e0b;
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(255, 255, 255, 0.7));
+    }
+    
+    .insight-card.success {
+        border-left-color: #10b981;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(255, 255, 255, 0.7));
+    }
+    
+    .insight-card.info {
+        border-left-color: #3b82f6;
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(255, 255, 255, 0.7));
+    }
+    
+    .insight-card.danger {
+        border-left-color: #ef4444;
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(255, 255, 255, 0.7));
+    }
+    
+    .health-score {
+        text-align: center;
+        padding: 0.5rem;
+    }
+    
+    .health-score-circle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.25rem;
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: white;
+    }
+    
+    .health-score h5 {
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .health-score p {
+        font-size: 0.8rem;
+        margin: 0;
+    }
+    
+    .health-score.excellent .health-score-circle {
+        background: linear-gradient(135deg, #28a745, #20c997);
+    }
+    
+    .health-score.good .health-score-circle {
+        background: linear-gradient(135deg, #17a2b8, #6f42c1);
+    }
+    
+    .health-score.fair .health-score-circle {
+        background: linear-gradient(135deg, #ffc107, #fd7e14);
+    }
+    
+    .health-score.poor .health-score-circle {
+        background: linear-gradient(135deg, #dc3545, #e74c3c);
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 200px;
+        margin: 1rem 0;
+        width: 100%;
+    }
+    
+    .chart-wrapper {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .chart-wrapper::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.03), rgba(118, 75, 162, 0.03));
+        z-index: 0;
+    }
+    
+    .chart-wrapper h6 {
+        color: #2d3748;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        text-align: left;
+        font-size: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .chart-container {
+        position: relative;
+        z-index: 1;
+    }
+    
+    /* Modern table styles */
+    .compact-table {
+        font-size: 0.875rem;
+        border: none;
+    }
+    
+    .compact-table th,
+    .compact-table td {
+        padding: 0.75rem 1rem;
+        border: none;
+        vertical-align: middle;
+    }
+    
+    .compact-table thead th {
+        background: #f8f9fa;
+        font-weight: 600;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6b7280;
+        border-bottom: 2px solid #e5e7eb;
+    }
+    
+    .compact-table tbody tr {
+        border-bottom: 1px solid #f3f4f6;
+        transition: all 0.2s ease;
+    }
+    
+    .compact-table tbody tr:hover {
+        background-color: #f9fafb;
+    }
+    
+    .compact-table tbody tr:last-child {
+        border-bottom: none;
+    }
+    
+    .correlation-item {
+        background: #f8f9fa;
+        padding: 0.5rem;
+        border-radius: 6px;
+        margin-bottom: 0.25rem;
+        border-left: 3px solid #6f42c1;
+        transition: all 0.3s ease;
+    }
+    
+    .correlation-item:hover {
+        background: #e9ecef;
+        transform: translateX(2px);
+    }
+    
+    .correlation-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .correlation-strength {
+        background: #6f42c1;
+        color: white;
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        margin-left: auto;
+    }
+    
+    .correlation-details {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .detail-item {
+        color: #6c757d;
+    }
+    
+    .detail-separator {
+        color: #dee2e6;
+        font-weight: bold;
+    }
+    
+    .segment-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .segment-high_value { background: #28a745; color: white; }
+    .segment-frequent { background: #17a2b8; color: white; }
+    .segment-occasional { background: #ffc107; color: black; }
+    .segment-at_risk { background: #dc3545; color: white; }
+    .segment-new { background: #6f42c1; color: white; }
+    
+    /* KPI Cards - Modern Style */
+    .kpi-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 
+            0 8px 32px rgba(0, 0, 0, 0.1),
+            0 0 0 1px rgba(255, 255, 255, 0.2);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        position: relative;
+        overflow: hidden;
+        animation: slideInUp 0.6s ease-out;
+    }
+    
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .kpi-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 0;
+    }
+    
+    .kpi-card:hover::before {
+        opacity: 1;
+    }
+    
+    .kpi-card:hover {
+        box-shadow: 
+            0 20px 60px rgba(0, 0, 0, 0.15),
+            0 0 0 1px rgba(255, 255, 255, 0.3);
+        transform: translateY(-8px) scale(1.02);
+        background: rgba(255, 255, 255, 0.98);
+    }
+    
+    .kpi-card:nth-child(1) { animation-delay: 0.1s; }
+    .kpi-card:nth-child(2) { animation-delay: 0.2s; }
+    .kpi-card:nth-child(3) { animation-delay: 0.3s; }
+    .kpi-card:nth-child(4) { animation-delay: 0.4s; }
+    
+    .kpi-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: white;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 1;
+        box-shadow: 
+            0 8px 25px rgba(0, 0, 0, 0.2),
+            0 0 0 4px rgba(255, 255, 255, 0.1);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% {
+            box-shadow: 
+                0 8px 25px rgba(0, 0, 0, 0.2),
+                0 0 0 4px rgba(255, 255, 255, 0.1);
+        }
+        50% {
+            box-shadow: 
+                0 8px 25px rgba(0, 0, 0, 0.3),
+                0 0 0 8px rgba(255, 255, 255, 0.2);
+        }
+    }
+    
+    .kpi-icon::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        border-radius: 50%;
+        background: inherit;
+        filter: blur(8px);
+        opacity: 0.3;
+        z-index: -1;
+    }
+    
+    .kpi-icon:hover {
+        transform: scale(1.15) rotate(5deg);
+        box-shadow: 
+            0 12px 35px rgba(0, 0, 0, 0.3),
+            0 0 0 8px rgba(255, 255, 255, 0.3);
+        animation: none;
+    }
+    
+    .kpi-icon:hover i {
+        animation: bounce 0.6s ease-in-out;
+    }
+    
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% {
+            transform: translateY(0);
+        }
+        40% {
+            transform: translateY(-10px);
+        }
+        60% {
+            transform: translateY(-5px);
+        }
+    }
+    
+    .kpi-icon.patients {
+        background: linear-gradient(135deg, #10b981, #059669, #047857);
+        box-shadow: 
+            0 8px 25px rgba(16, 185, 129, 0.3),
+            0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+    
+    .kpi-icon.appointments {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8, #1e40af);
+        box-shadow: 
+            0 8px 25px rgba(59, 130, 246, 0.3),
+            0 0 0 4px rgba(59, 130, 246, 0.1);
+    }
+    
+    .kpi-icon.revenue {
+        background: linear-gradient(135deg, #f59e0b, #d97706, #b45309);
+        box-shadow: 
+            0 8px 25px rgba(245, 158, 11, 0.3),
+            0 0 0 4px rgba(245, 158, 11, 0.1);
+    }
+    
+    .kpi-icon.completion {
+        background: linear-gradient(135deg, #ef4444, #dc2626, #b91c1c);
+        box-shadow: 
+            0 8px 25px rgba(239, 68, 68, 0.3),
+            0 0 0 4px rgba(239, 68, 68, 0.1);
+    }
+    
+    .kpi-content {
+        flex: 1;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .kpi-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 0.25rem;
+        line-height: 1;
+    }
+    
+    .kpi-label {
+        font-size: 0.875rem;
+        color: #6b7280;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .metric-change {
+        font-size: 0.75rem;
+        margin-top: 0.5rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+    }
+    
+    .metric-change.positive {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .metric-change.negative {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    /* Improved spacing and alignment */
+    .analytics-body {
+        padding: 1rem;
+    }
+    
+    .row {
+        margin-bottom: 2rem;
+        display: flex;
+        flex-wrap: wrap;
+    }
+    
+    .col-md-3, .col-md-4, .col-md-6, .col-md-8 {
+        margin-bottom: 1rem;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    /* Chart titles */
+    .chart-wrapper h6 {
+        color: #6f42c1;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        text-align: center;
+        font-size: 0.8rem;
+    }
+    
+    /* KPI Cards alignment */
+    .kpi-card {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+    
+    /* Insight cards alignment */
+    .insight-card {
+        margin-bottom: 0.5rem;
+        padding: 0.75rem;
+        border-radius: 8px;
+    }
+    
+    .insight-card h6 {
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+    
+    .insight-card p {
+        margin-bottom: 0.5rem;
+        line-height: 1.5;
+    }
+    
+    /* Badge alignment */
+    .badge {
+        white-space: nowrap;
+        font-size: 0.8rem;
+    }
+    
+    /* Chart fallback styling */
+    .chart-fallback {
+        display: none;
+    }
+    
+    .chart-container {
+        display: block;
+    }
+    
+    .chart-container.hide {
+        display: none;
+    }
+    
+    .chart-loading {
+        color: #6f42c1;
+        font-size: 0.9rem;
+    }
+    
+    .chart-fallback .metric-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 0.25rem;
+    }
+    
+    .chart-fallback .metric-label {
+        font-size: 0.9rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    /* Responsive improvements */
+    @media (max-width: 768px) {
+        .analytics-body {
+            padding: 1rem;
+        }
+        
+        .chart-container {
+            height: 100px;
+        }
+        
+        .kpi-card {
+            margin-bottom: 1rem;
+        }
+        
+        .row {
+            margin-bottom: 1rem;
+        }
+        
+        .correlation-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.25rem;
+        }
+        
+        .correlation-strength {
+            margin-left: 0;
+            align-self: flex-start;
+        }
+        
+        .correlation-details {
+            flex-wrap: wrap;
+            gap: 0.25rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Key Performance Indicators Row -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="kpi-card">
+                <div class="kpi-icon patients">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-value">{{ business_overview.total_patients }}</div>
+                    <div class="kpi-label">Total Patients</div>
+                    <div class="metric-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        {{ business_overview.new_patients_30_days }} new this month
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="kpi-card">
+                <div class="kpi-icon appointments">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-value">{{ business_overview.total_appointments }}</div>
+                    <div class="kpi-label">Total Appointments</div>
+                    <div class="metric-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        {{ business_overview.recent_appointments }} this month
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="kpi-card">
+                <div class="kpi-icon revenue">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-value">₱{{ business_overview.total_revenue|floatformat:0 }}</div>
+                    <div class="kpi-label">Total Revenue</div>
+                    <div class="metric-change {% if revenue_analytics.revenue_growth >= 0 %}positive{% else %}negative{% endif %}">
+                        <i class="fas fa-arrow-{% if revenue_analytics.revenue_growth >= 0 %}up{% else %}down{% endif %}"></i>
+                        {{ revenue_analytics.revenue_growth|floatformat:1 }}% vs last month
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="kpi-card">
+                <div class="kpi-icon completion">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-value">{{ business_overview.completion_rate|floatformat:1 }}%</div>
+                    <div class="kpi-label">Completion Rate</div>
+                    <div class="metric-change {% if business_overview.completion_rate >= 70 %}positive{% else %}negative{% endif %}">
+                        <i class="fas fa-{% if business_overview.completion_rate >= 70 %}check{% else %}exclamation-triangle{% endif %}"></i>
+                        {% if business_overview.completion_rate >= 70 %}Good{% else %}Needs Improvement{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="analytics-card">
+                <div class="analytics-header">
+                    <h4>Revenue Analytics</h4>
+                </div>
+                <div class="analytics-body">
+                    <div class="chart-wrapper">
+                        <h6>Monthly Revenue Trend</h6>
+                        <div class="chart-container">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="analytics-card">
+                <div class="analytics-header">
+                    <h4>Appointment Status</h4>
+                </div>
+                <div class="analytics-body">
+                    <div class="chart-wrapper">
+                        <h6>Distribution</h6>
+                        <div class="chart-container">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Business Insights -->
+    {% if business_insights %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="analytics-card">
+                <div class="analytics-header">
+                    <h4>Business Insights & Recommendations</h4>
+                </div>
+                <div class="analytics-body">
+                    <div class="row">
+                        {% for insight in business_insights %}
+                        <div class="col-md-6 mb-3">
+                            <div class="insight-card {{ insight.type }}">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-2">
+                                            <i class="fas fa-{% if insight.type == 'warning' %}exclamation-triangle{% elif insight.type == 'success' %}check-circle{% elif insight.type == 'info' %}info-circle{% else %}times-circle{% endif %}"></i>
+                                            {{ insight.title }}
+                                        </h6>
+                                        <p class="mb-2">{{ insight.message }}</p>
+                                        <small class="text-muted"><strong>Action:</strong> {{ insight.action }}</small>
+                                    </div>
+                                    <div class="ms-3">
+                                        <span class="badge bg-{% if insight.priority == 'high' %}danger{% elif insight.priority == 'medium' %}warning{% else %}success{% endif %} fs-6 px-3 py-2">
+                                            {{ insight.priority|title }} Priority
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Additional Analytics Row -->
+    <div class="row mb-4">
+        <div class="col-lg-6 mb-4">
+            <div class="analytics-card">
+                <div class="analytics-header">
+                    <h4>Service Performance</h4>
+                </div>
+                <div class="analytics-body">
+                    <table class="table compact-table">
+                        <thead>
+                            <tr>
+                                <th>Service</th>
+                                <th>Revenue</th>
+                                <th>Bookings</th>
+                                <th>Performance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for service in service_analytics.services|slice:":5" %}
+                            <tr>
+                                <td>{{ service.service_name }}</td>
+                                <td>₱{{ service.total_revenue|floatformat:0 }}</td>
+                                <td>{{ service.completed_bookings }}</td>
+                                <td>
+                                    <span class="badge bg-{% if service.total_revenue > 1000 %}success{% elif service.total_revenue > 500 %}warning{% else %}secondary{% endif %}">
+                                        {% if service.total_revenue > 1000 %}High{% elif service.total_revenue > 500 %}Medium{% else %}Low{% endif %}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="analytics-card">
+                <div class="analytics-header">
+                    <h4>Patient Analytics</h4>
+                </div>
+                <div class="analytics-body">
+                    <div class="row">
+                        <div class="col-6">
+                            <table class="table compact-table">
+                                <thead>
+                                    <tr>
+                                        <th>Segment</th>
+                                        <th>Count</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for segment in patient_analytics.segments %}
+                                    <tr>
+                                        <td><span class="segment-badge segment-{{ segment.segment }}">{{ segment.segment|title }}</span></td>
+                                        <td>{{ segment.count }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="mb-3">Top Patients</h6>
+                            {% for patient_data in patient_analytics.patient_lifetime_values|slice:":3" %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <div class="fw-bold">{{ patient_data.patient.full_name }}</div>
+                                    <small class="text-muted">{{ patient_data.appointment_count }} appointments</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold">₱{{ patient_data.total_spent|floatformat:0 }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Treatment Correlations -->
+    {% if treatment_correlations.strong_correlations %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="analytics-card">
+                <div class="analytics-header">
+                    <h4>Treatment Correlations</h4>
+                </div>
+                <div class="analytics-body">
+                    <table class="table compact-table">
+                        <thead>
+                            <tr>
+                                <th>Service 1</th>
+                                <th>Service 2</th>
+                                <th>Correlation</th>
+                                <th>Frequency</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for correlation in treatment_correlations.strong_correlations|slice:":5" %}
+                            <tr>
+                                <td>{{ correlation.primary_service.service_name }}</td>
+                                <td>{{ correlation.secondary_service.service_name }}</td>
+                                <td><span class="badge bg-primary">{{ correlation.correlation_strength|floatformat:2 }}</span></td>
+                                <td>{{ correlation.frequency }}</td>
+                                <td>{{ correlation.confidence_score|floatformat:2 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+// Enhanced Dashboard Animations and Interactions
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🎨 Enhanced Dashboard Loading...');
+    
+    // Add staggered animations to KPI cards
+    const kpiCards = document.querySelectorAll('.kpi-card');
+    kpiCards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+    });
+    
+    // Add staggered animations to analytics cards
+    const analyticsCards = document.querySelectorAll('.analytics-card');
+    analyticsCards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.2}s`;
+    });
+    
+    // Add interactive hover effects
+    kpiCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px) scale(1.02)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+    
+    // Add number counting animation for KPI values
+    const kpiValues = document.querySelectorAll('.kpi-value');
+    kpiValues.forEach(value => {
+        const finalValue = value.textContent;
+        const numericValue = parseFloat(finalValue.replace(/[^\d.-]/g, ''));
+        
+        if (!isNaN(numericValue)) {
+            animateNumber(value, 0, numericValue, 2000, finalValue);
+        }
+    });
+    
+    // Add floating animation to icons
+    const icons = document.querySelectorAll('.kpi-icon');
+    icons.forEach((icon, index) => {
+        icon.style.animationDelay = `${index * 0.5}s`;
+    });
+    
+    // Initialize charts
+    loadCharts();
+});
+
+// Number counting animation function
+function animateNumber(element, start, end, duration, originalText) {
+    const startTime = performance.now();
+    const isCurrency = originalText.includes('₱');
+    const isPercentage = originalText.includes('%');
+    
+    function updateNumber(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Easing function for smooth animation
+        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+        const currentValue = start + (end - start) * easeOutQuart;
+        
+        let displayValue;
+        if (isCurrency) {
+            displayValue = `₱${Math.round(currentValue).toLocaleString()}`;
+        } else if (isPercentage) {
+            displayValue = `${currentValue.toFixed(1)}%`;
+        } else {
+            displayValue = Math.round(currentValue).toLocaleString();
+        }
+        
+        element.textContent = displayValue;
+        
+        if (progress < 1) {
+            requestAnimationFrame(updateNumber);
+        }
+    }
+    
+    requestAnimationFrame(updateNumber);
+}
+
+// Wait for Chart.js to load, then initialize charts
+function loadCharts() {
+    console.log('📊 Chart.js available:', typeof Chart !== 'undefined');
+    
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js not loaded - retrying in 500ms');
+        setTimeout(loadCharts, 500);
+        return;
+    }
+    
+    console.log('📈 Chart.js loaded successfully, initializing charts...');
+    initializeCharts();
+}
+
+function initializeCharts() {
+    console.log('🎯 Initializing enhanced charts...');
+    
+    // Enhanced Performance Chart with animations
+    const performanceCtx = document.getElementById('performanceChart');
+    if (performanceCtx) {
+        try {
+            new Chart(performanceCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Cancelled', 'Pending'],
+                    datasets: [{
+                        data: [{{ business_overview.completed_appointments }}, {{ business_overview.cancelled_appointments }}, {{ business_overview.pending_appointments }}],
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(239, 68, 68, 0.8)',
+                            'rgba(245, 158, 11, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(16, 185, 129, 1)',
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(245, 158, 11, 1)'
+                        ],
+                        borderWidth: 2,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true,
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    },
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: {
+                                    size: 12,
+                                    weight: '500'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: 'white',
+                            bodyColor: 'white',
+                            borderColor: 'rgba(255, 255, 255, 0.2)',
+                            borderWidth: 1,
+                            cornerRadius: 8
+                        }
+                    }
+                }
+            });
+        } catch (error) {
+            console.error('Error creating performance chart:', error);
+        }
+    }
+    
+    // Enhanced Revenue Chart with animations
+    const revenueCtx = document.getElementById('revenueChart');
+    if (revenueCtx) {
+        try {
+            new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: [{% for item in revenue_analytics.monthly_revenue %}'{{ item.month }}',{% endfor %}],
+                    datasets: [{
+                        label: 'Revenue',
+                        data: [{% for item in revenue_analytics.monthly_revenue %}{{ item.revenue|default:0 }},{% endfor %}],
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: 'rgba(102, 126, 234, 1)',
+                        pointBorderColor: 'rgba(255, 255, 255, 1)',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        pointHoverBackgroundColor: 'rgba(102, 126, 234, 1)',
+                        pointHoverBorderColor: 'rgba(255, 255, 255, 1)',
+                        pointHoverBorderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: { 
+                            display: false 
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: 'white',
+                            bodyColor: 'white',
+                            borderColor: 'rgba(255, 255, 255, 0.2)',
+                            borderWidth: 1,
+                            cornerRadius: 8,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Revenue: ₱' + context.parsed.y.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#6b7280',
+                                font: {
+                                    size: 11
+                                },
+                                callback: function(value) {
+                                    return '₱' + value.toLocaleString();
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#6b7280',
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        } catch (error) {
+            console.error('Error creating revenue chart:', error);
+        }
+    }
+    
+    console.log('Charts initialized!');
+}
+</script>
+{% endblock %}

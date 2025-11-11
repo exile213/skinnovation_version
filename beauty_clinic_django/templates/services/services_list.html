@@ -1,0 +1,362 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Services - Skinovation Beauty Clinic{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-color: #6f42c1;
+        --secondary-color: #8e44ad;
+        --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    body {
+        background: linear-gradient(135deg, #f8f9ff 0%, #e8e3ff 100%);
+        background-attachment: fixed;
+        position: relative;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            radial-gradient(circle at 20% 80%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(240, 147, 251, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.05) 0%, transparent 50%);
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    .section-header {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 4rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .section-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="%23ffffff" opacity="0.1"><animate attributeName="cy" values="20;80;20" dur="8s" repeatCount="indefinite"/></circle><circle cx="80" cy="40" r="1.5" fill="%23ffffff" opacity="0.08"><animate attributeName="cy" values="40;10;40" dur="6s" repeatCount="indefinite"/></circle><circle cx="60" cy="70" r="1" fill="%23ffffff" opacity="0.06"><animate attributeName="cy" values="70;30;70" dur="10s" repeatCount="indefinite"/></circle></svg>');
+        z-index: 1;
+    }
+
+    .section-header .container {
+        position: relative;
+        z-index: 2;
+    }
+
+    .service-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        transition: all 0.4s ease;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(15px);
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .service-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient-primary);
+        background-size: 200% 100%;
+        animation: gradientShift 3s ease infinite;
+    }
+
+    .service-card:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .service-card .card-img-top {
+        border-radius: 20px 20px 0 0;
+        transition: all 0.3s ease;
+    }
+
+    .service-card:hover .card-img-top {
+        transform: scale(1.05);
+    }
+
+    .service-card .card-body {
+        padding: 2rem;
+    }
+
+    .service-card .card-title {
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: bold;
+        margin-bottom: 1rem;
+    }
+
+    .service-description {
+        color: #666;
+        line-height: 1.6;
+    }
+
+    .service-price {
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+
+    .btn-purple {
+        background: var(--gradient-primary);
+        border: none;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-purple:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+
+    .form-select {
+        border-radius: 15px;
+        border: 2px solid rgba(102, 126, 234, 0.2);
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+    }
+
+    .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        background: white;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .footer {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 4rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .footer::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="%23ffffff" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23dots)"/></svg>');
+        opacity: 0.3;
+        z-index: 0;
+    }
+
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="section-header">
+    <div class="container text-center mt-5 mb-5">
+        <h1 class="display-4 fw-bold animate__animated animate__fadeInDown">
+            {% if selected_category %}{{ selected_category.name }}{% else %}All Services{% endif %}
+        </h1>
+        <p class="lead animate__animated animate__fadeInUp">Experience our premium beauty and skincare treatments</p>
+    </div>
+</div>
+
+<!-- Filter Dropdown -->
+<div class="container">
+    <div class="mb-4">
+        <label for="category" class="form-label"><strong>Filter by Category:</strong></label>
+        <select id="category" class="form-select" onchange="location = this.value;">
+            <option value="{% url 'services:list' %}" {% if not selected_category %}selected{% endif %}>All Services</option>
+            {% for category in categories %}
+                <option value="{% url 'services:list' %}?category={{ category.id }}" 
+                        {% if selected_category and selected_category.id == category.id %}selected{% endif %}>
+                    {{ category.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<!-- Services Grid -->
+<div class="container">
+    <div class="row g-4 my-4">
+        {% if services %}
+            {% for service in services %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 service-card">
+                    {% if service.images.exists %}
+                        {% with service.images.first as primary_image %}
+                            <img src="{{ primary_image.image.url }}" class="card-img-top" alt="{{ primary_image.alt_text|default:service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% endwith %}
+                    {% elif service.image %}
+                        <img src="{{ service.image.url }}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                    {% else %}
+                        {% comment %} Map service names to their corresponding image files {% endcomment %}
+                        {% if service.service_name == "Anti-Acne Treatment" %}
+                            <img src="{% static 'img/anti_acne.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Arms Cavitation" %}
+                            <img src="{% static 'img/arm_cavitation.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Back Whitening" %}
+                            <img src="{% static 'img/back_whitening.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Butt Whitening" %}
+                            <img src="{% static 'img/back.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Carbon Doll Laser" %}
+                            <img src="{% static 'img/carbondolllaser.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Casmara" %}
+                            <img src="{% static 'img/casmara_mask.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Charcoal" %}
+                            <img src="{% static 'img/charcoal facial.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Collagen" %}
+                            <img src="{% static 'img/collagen.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Diamond Peel" %}
+                            <img src="{% static 'img/diamond_peel_facial.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Face Cavitation" %}
+                            <img src="{% static 'img/face cavit.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Galvanic Therapy" %}
+                            <img src="{% static 'img/galvanic_therapy.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Geneo Infusion" %}
+                            <img src="{% static 'img/geneo infusion.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "IPL Back" %}
+                            <img src="{% static 'img/ipl back.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "IPL Bikini" %}
+                            <img src="{% static 'img/ipl bikini.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "IPL Brazilian" %}
+                            <img src="{% static 'img/ipl braz.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "IPL Legs" %}
+                            <img src="{% static 'img/ipl legs.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "IPL Underarms" %}
+                            <img src="{% static 'img/ipl underarm.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "IPL Upperlip" %}
+                            <img src="{% static 'img/ipl upperlip.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Oxygeneo" %}
+                            <img src="{% static 'img/oxygeneo.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Platelet-Rich Plasma (PRP) therapy" %}
+                            <img src="{% static 'img/prp.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Radio Frequency" %}
+                            <img src="{% static 'img/rf.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Waist Cavitation" %}
+                            <img src="{% static 'img/waist cavit.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Warts Removal" %}
+                            <img src="{% static 'img/warts.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Skin Rejuvenation" %}
+                            <img src="{% static 'img/skin rejuv pdt.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Primary Facial (Face)" %}
+                            <img src="{% static 'img/primary.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Chest/Back" %}
+                            <img src="{% static 'img/back.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Neck" %}
+                            <img src="{% static 'img/back.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Snow White" %}
+                            <img src="{% static 'img/diamond_peel_facial.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Pico Glow" %}
+                            <img src="{% static 'img/vit c.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Tattoo Removal" %}
+                            <img src="{% static 'img/vit c.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Vitamin C Infusion" %}
+                            <img src="{% static 'img/vit c.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Underarm Whitening" %}
+                            <img src="{% static 'img/ipl underarm.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Chest Whitening" %}
+                            <img src="{% static 'img/back.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Neck Whitening" %}
+                            <img src="{% static 'img/back.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Pimple Injection" %}
+                            <img src="{% static 'img/anti_acne.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Thighs Cavitation" %}
+                            <img src="{% static 'img/waist cavit.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "IPL Face" %}
+                            <img src="{% static 'img/ipl upperlip.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "IPL Neck" %}
+                            <img src="{% static 'img/ipl upperlip.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "IPL Arm" %}
+                            <img src="{% static 'img/ipl underarm.jpg' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "IPL Chest" %}
+                            <img src="{% static 'img/ipl back.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Korean Lash Lift with Tint" %}
+                            <img src="{% static 'img/vit c.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% elif service.service_name == "Korean Lash Lift without Tint" %}
+                            <img src="{% static 'img/vit c.png' %}" class="card-img-top" alt="{{ service.service_name }}" style="max-height:200px;object-fit:cover;">
+                        {% else %}
+                            <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height:200px;">
+                                <span class="text-muted">Service Image</span>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-spa"></i> <strong>{{ service.service_name }}</strong></h5>
+                        {% if service.description %}
+                        <p class="card-text text-muted service-description">
+                            {{ service.description }}
+                        </p>
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-end mt-3">
+                            <div>
+                                <p class="service-price mb-1"><i class="fas fa-tag"></i> ₱{{ service.price|floatformat:2 }}</p>
+                                <p class="service-duration mb-0">
+                                    <i class="bi bi-clock me-1"></i>
+                                    {{ service.duration }} minutes
+                                </p>
+                            </div>
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'appointments:book_service' service.id %}" class="btn btn-purple">
+                                    <i class="bi bi-calendar-plus me-1"></i>Book Now
+                                </a>
+                            {% else %}
+                                <a href="{% url 'accounts:login' %}" class="btn btn-purple">
+                                    <i class="bi bi-calendar-plus me-1"></i>Book Now
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle me-2"></i>
+                    No services found in this category.
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

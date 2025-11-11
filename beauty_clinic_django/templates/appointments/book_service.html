@@ -1,0 +1,561 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book an Appointment - Skinovation Beauty Clinic{% endblock %}
+
+{% block extra_css %}
+<style>
+    .booking-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+    
+    .service-info-box {
+        background: linear-gradient(135deg, #f8f9ff, #e8e3ff);
+        border: 2px solid var(--primary-color);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(111, 66, 193, 0.1);
+    }
+    
+    .service-name {
+        color: var(--primary-color);
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+    
+    .service-details {
+        color: #666;
+        font-size: 1rem;
+    }
+    
+    .calendar-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .calendar-nav {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .calendar-nav button {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .calendar-nav button:hover {
+        background: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+    }
+    
+    .calendar-nav button:active {
+        background: var(--dark-color);
+    }
+    
+    .calendar-month {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .calendar-view-toggle {
+        display: flex;
+        gap: 0.25rem;
+    }
+    
+    .calendar-view-toggle button {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .calendar-view-toggle button.active {
+        background: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+    }
+    
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 1px;
+        background: #dee2e6;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .calendar-day-header {
+        background: var(--primary-color);
+        color: white;
+        padding: 1rem;
+        text-align: center;
+        font-weight: bold;
+    }
+    
+    .calendar-day-header.sunday {
+        background: #dc3545 !important;
+        color: white;
+    }
+    
+    .calendar-day {
+        background: white;
+        padding: 1rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+    
+    .calendar-day:hover {
+        background: #f8f9ff;
+    }
+    
+    .calendar-day.selected {
+        background: #fff3cd;
+        border: 2px solid var(--primary-color);
+    }
+    
+    .calendar-day.other-month {
+        color: #ccc;
+        background: #f8f9fa;
+    }
+    
+    .calendar-day.sunday {
+        background: #f8f9fa !important;
+        color: #999 !important;
+        cursor: not-allowed;
+    }
+    
+    .calendar-day.sunday:hover {
+        background: #f8f9fa !important;
+    }
+    
+    .time-slots-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin-top: 2rem;
+        display: none;
+    }
+    
+    .time-slots-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .time-slot {
+        background: #f8f9fa;
+        border: 2px solid #dee2e6;
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .time-slot:hover {
+        background: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+    }
+    
+    .time-slot.selected {
+        background: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+    }
+    
+    .time-slot.booked {
+        background: #dc3545;
+        color: white;
+        border-color: #dc3545;
+        cursor: not-allowed;
+    }
+    
+    .booking-form {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin-top: 2rem;
+        display: none;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        color: var(--primary-color);
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .form-control {
+        border: 2px solid #dee2e6;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.25);
+        outline: none;
+    }
+    
+    .btn-book {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+    
+    .btn-book:hover {
+        background: var(--dark-color);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(111, 66, 193, 0.3);
+    }
+    
+    .btn-back {
+        background: white;
+        color: var(--primary-color);
+        border: 2px solid var(--primary-color);
+        border-radius: 10px;
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+        width: 100%;
+    }
+    
+    .btn-back:hover {
+        background: var(--primary-color);
+        color: white;
+    }
+    
+    /* Animations */
+    .fade-in {
+        animation: fadeIn 0.5s ease-in;
+    }
+    
+    .slide-up {
+        animation: slideUp 0.5s ease-out;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+        from { 
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .pulse {
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-container">
+    <h1 class="text-center mb-4 fade-in">Book an Appointment</h1>
+    
+    <!-- Service Information Box -->
+    <div class="service-info-box slide-up">
+        <div class="service-name">{{ service.service_name }}</div>
+        <div class="service-details">
+            Duration: {{ service.duration }} minutes | Price: ₱{{ service.price|floatformat:2 }}
+        </div>
+    </div>
+    
+    <!-- Calendar Container -->
+    <div class="calendar-container slide-up">
+        <div class="calendar-header">
+            <div class="calendar-nav">
+                <button onclick="previousMonth()" class="btn-nav">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button onclick="nextMonth()" class="btn-nav">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <button onclick="goToToday()" class="btn-nav">Today</button>
+            </div>
+            <div class="calendar-month" id="currentMonth">September 2025</div>
+            <div class="calendar-view-toggle">
+                <button class="active" onclick="setView('month')">Month</button>
+                <button onclick="setView('week')">Week</button>
+            </div>
+        </div>
+        
+        <div class="calendar-grid" id="calendarGrid">
+            <!-- Calendar will be generated by JavaScript -->
+        </div>
+    </div>
+    
+    <!-- Time Slots Container -->
+    <div class="time-slots-container" id="timeSlotsContainer">
+        <h4>Available Time Slots</h4>
+        <p id="selectedDateText"></p>
+        <div class="time-slots-grid" id="timeSlotsGrid">
+            <!-- Time slots will be generated by JavaScript -->
+        </div>
+    </div>
+    
+    <!-- Booking Form -->
+    <div class="booking-form" id="bookingForm">
+        <h4>Complete Your Booking</h4>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Select Attendant</label>
+                <select name="attendant" class="form-control" required>
+                    <option value="">Choose an attendant</option>
+                    <option value="1">Kranchy Reyes</option>
+                    <option value="2">Jillian Ynares</option>
+                    <option value="3">Nicole Pendon</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Selected Date</label>
+                <input type="text" name="appointment_date" class="form-control" id="selectedDateInput" readonly>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Selected Time</label>
+                <input type="text" name="appointment_time" class="form-control" id="selectedTimeInput" readonly>
+            </div>
+            <button type="submit" class="btn-book pulse">Book Appointment</button>
+            <button type="button" class="btn-back" onclick="goBack()">Back to Services</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentDate = new Date();
+let selectedDate = null;
+let selectedTime = null;
+
+// Available time slots (9 AM to 6 PM, every hour)
+const timeSlots = [
+    '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'
+];
+
+// Booked slots (example data)
+const bookedSlots = {
+    '2025-09-20': ['10:00', '14:00'],
+    '2025-09-21': ['09:00', '15:00'],
+    '2025-09-22': ['11:00', '16:00']
+};
+
+function generateCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    
+    // Update month display
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'];
+    document.getElementById('currentMonth').textContent = `${monthNames[month]} ${year}`;
+    
+    // Get first day of month and number of days
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const daysInMonth = lastDay.getDate();
+    const startingDay = firstDay.getDay(); // 0 = Sunday, 1 = Monday, etc.
+    
+    // Generate calendar grid
+    let calendarHTML = '';
+    
+    // Day headers
+    const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    dayHeaders.forEach((day, index) => {
+        const headerClass = index === 0 ? 'calendar-day-header sunday' : 'calendar-day-header';
+        calendarHTML += `<div class="${headerClass}">${day}</div>`;
+    });
+    
+    // Previous month days
+    const prevMonth = new Date(year, month, 0);
+    const daysInPrevMonth = prevMonth.getDate();
+    for (let i = startingDay - 1; i >= 0; i--) {
+        const day = daysInPrevMonth - i;
+        calendarHTML += `<div class="calendar-day other-month">${day}</div>`;
+    }
+    
+    // Current month days
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayOfWeek = new Date(year, month, day).getDay();
+        const isSunday = dayOfWeek === 0;
+        const isPast = new Date(year, month, day) < new Date().setHours(0, 0, 0, 0);
+        
+        let dayClass = 'calendar-day';
+        if (isSunday) dayClass += ' sunday';
+        if (isPast) dayClass += ' other-month';
+        
+        calendarHTML += `<div class="${dayClass}" data-date="${dateStr}" onclick="selectDate('${dateStr}', ${isSunday}, ${isPast})">${day}</div>`;
+    }
+    
+    // Next month days
+    const remainingCells = 42 - (startingDay + daysInMonth); // 6 rows * 7 days
+    for (let day = 1; day <= remainingCells; day++) {
+        calendarHTML += `<div class="calendar-day other-month">${day}</div>`;
+    }
+    
+    document.getElementById('calendarGrid').innerHTML = calendarHTML;
+}
+
+function selectDate(dateStr, isSunday, isPast) {
+    if (isSunday || isPast) return;
+    
+    // Remove previous selection
+    document.querySelectorAll('.calendar-day').forEach(day => {
+        day.classList.remove('selected');
+    });
+    
+    // Add selection to clicked day
+    event.target.classList.add('selected');
+    
+    selectedDate = dateStr;
+    showTimeSlots(dateStr);
+}
+
+function showTimeSlots(dateStr) {
+    const date = new Date(dateStr);
+    const dateText = date.toLocaleDateString('en-US', { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+    });
+    
+    document.getElementById('selectedDateText').textContent = `Available slots for ${dateText}`;
+    
+    // Generate time slots
+    let timeSlotsHTML = '';
+    const bookedForDate = bookedSlots[dateStr] || [];
+    
+    timeSlots.forEach(time => {
+        const isBooked = bookedForDate.includes(time);
+        const slotClass = isBooked ? 'time-slot booked' : 'time-slot';
+        const disabled = isBooked ? 'disabled' : `onclick="selectTime('${time}')"`;
+        
+        timeSlotsHTML += `<div class="${slotClass}" ${disabled}>${time}</div>`;
+    });
+    
+    document.getElementById('timeSlotsGrid').innerHTML = timeSlotsHTML;
+    document.getElementById('timeSlotsContainer').style.display = 'block';
+    document.getElementById('timeSlotsContainer').classList.add('slide-up');
+}
+
+function selectTime(time) {
+    // Remove previous selection
+    document.querySelectorAll('.time-slot').forEach(slot => {
+        slot.classList.remove('selected');
+    });
+    
+    // Add selection to clicked slot
+    event.target.classList.add('selected');
+    
+    selectedTime = time;
+    showBookingForm();
+}
+
+function showBookingForm() {
+    if (selectedDate && selectedTime) {
+        document.getElementById('selectedDateInput').value = selectedDate;
+        document.getElementById('selectedTimeInput').value = selectedTime;
+        document.getElementById('bookingForm').style.display = 'block';
+        document.getElementById('bookingForm').classList.add('slide-up');
+    }
+}
+
+function previousMonth() {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    generateCalendar();
+}
+
+function nextMonth() {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    generateCalendar();
+}
+
+function goToToday() {
+    currentDate = new Date();
+    generateCalendar();
+}
+
+function setView(view) {
+    // Toggle active class
+    document.querySelectorAll('.calendar-view-toggle button').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Here you would implement week view if needed
+    console.log('View changed to:', view);
+}
+
+function goBack() {
+    window.history.back();
+}
+
+// Initialize calendar on page load
+document.addEventListener('DOMContentLoaded', function() {
+    generateCalendar();
+});
+</script>
+{% endblock %}
